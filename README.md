@@ -232,6 +232,16 @@ npm test
 - README 声明与静态信号可能过期，安装前仍应查看目标仓库源码和发布记录；
 - 发现本站漏洞时，请优先使用 GitHub Private Vulnerability Reporting，避免公开敏感复现细节。
 
+## Star History
+
+<a href="https://www.star-history.com/?repos=cclank%2Fdsh-plugin-hub&amp;type=date&amp;legend=top-left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=cclank/dsh-plugin-hub&amp;type=date&amp;theme=dark&amp;legend=top-left" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=cclank/dsh-plugin-hub&amp;type=date&amp;legend=top-left" />
+    <img alt="cclank/dsh-plugin-hub 的 Star 增长曲线" src="https://api.star-history.com/chart?repos=cclank/dsh-plugin-hub&amp;type=date&amp;legend=top-left" />
+  </picture>
+</a>
+
 ## 致谢
 
 - [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
