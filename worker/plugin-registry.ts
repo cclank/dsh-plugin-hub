@@ -14,7 +14,7 @@ import {
 import type { CodexPicksFeed } from "../lib/codex-picks.mjs";
 import { readResponseTextLimited } from "../lib/limited-response.mjs";
 import { buildEvidenceSnapshot, PASSPORT_SCANNER_VERSION } from "../lib/plugin-evidence.mjs";
-import { selectRotatingWindow } from "../lib/rotating-window.mjs";
+import { selectScanBatch } from "../lib/rotating-window.mjs";
 import {
   categoryFromText,
   markInspectionUnavailable,
@@ -110,6 +110,7 @@ interface SeenCandidate {
 interface SyncState {
   cursorPage: number;
   queueCursor?: number;
+  fallbackCursor?: number;
   seen: Record<string, SeenCandidate>;
 }
 
@@ -751,10 +752,9 @@ export async function syncPluginRegistry(env: PluginRegistryEnv) {
     const scanLimit = env.GITHUB_TOKEN?.trim()
       ? MAX_AUTHENTICATED_QUEUE_SCANS_PER_RUN
       : MAX_ANONYMOUS_QUEUE_SCANS_PER_RUN;
-    const queueWindow = selectRotatingWindow(allCandidates, state.queueCursor || 0, scanLimit);
-    state.queueCursor = queueWindow.nextCursor;
+    const batch = selectScanBatch(allCandidates, state, "queueCursor", scanLimit);
     try {
-      queuedThisRun = await enqueueScanCandidates(env, queueWindow.selected, now);
+      queuedThisRun = await enqueueScanCandidates(env, batch, now);
     } catch (error) {
       errors.push(error instanceof Error ? error.message : String(error));
     }
@@ -797,7 +797,9 @@ export async function syncPluginRegistry(env: PluginRegistryEnv) {
     return registry;
   }
 
-  const candidates = allCandidates.slice(0, MAX_FALLBACK_SCANS_PER_RUN);
+  // Failed inspections remain eligible. Rotate even on errors so they cannot
+  // consume every fallback slot on subsequent runs.
+  const candidates = selectScanBatch(allCandidates, state, "fallbackCursor", MAX_FALLBACK_SCANS_PER_RUN);
 
   const results = await mapLimit(candidates, 2, async (meta) => {
     try {
